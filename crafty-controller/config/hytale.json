@@ -1,0 +1,32 @@
+{
+    "last_refreshed": "04/16/2026, 06:35:04",
+    "categories": {
+        "version": 1,
+        "linux_installer": "https://jars.arcadiatech.org/hytale/hytale-linux",
+        "linux_installer_hash": "5dc7945e9d9603baf9b1f0dc6d18df3d61bdba38f2e5805c87b9e2c481315eaa",
+        "windows_installer": "https://jars.arcadiatech.org/hytale/hytale-windows.exe",
+        "windows_installer_hash": "d97ac307409648b5146aab0c2bea92028cee6c96ce737c348d527c18d1180491",
+        "commands": {
+            "version": 1,
+            "download_latest_command": "",
+            "game_version_command": "-print-version",
+            "downloader_version_command": "-version",
+            "downloader_updates_command": "-check-update",
+            "download_path_command": "-download-path",
+            "patch_line_command": "-patchline",
+            "skip_auto_update_command": "-skip-update-check"
+        },
+        "parsing_lines": {
+            "version": 1,
+            "verify_url_line_start": "https://oauth.accounts.hytale.com/oauth2/device/verify",
+            "auth_code_line_start": "Authorization code:"
+        },
+        "plugins": {
+            "version": 1,
+            "query_plugin": "https://jars.arcadiatech.org/hytale/plugins/query-plugin.jar",
+            "query_plugin_hash": "843b7cc032cd9eea40f22ddeed5a1016c9e41fb7209a4bdb3b22fec74b8bc424",
+            "webserver_plugin": "https://jars.arcadiatech.org/hytale/plugins/webserver-plugin.jar",
+            "webserver_plugin_hash": "9cefe80ac139736d920733d93bdd24c9d475542bc28a82b8f901bd042b04d5e3"
+        }
+    }
+}

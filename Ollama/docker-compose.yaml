@@ -1,0 +1,48 @@
+services:
+  # --- THE LLM ENGINE (Jarvis & Jeeves) ---
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama
+    volumes:
+      - C:\Docker\Ollama\ollama_data:/root/.ollama
+    ports:
+      - "11434:11434"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    restart: unless-stopped
+
+  # --- THE INTERFACE ---
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: open-webui
+    ports:
+      - "3000:8080"
+    environment:
+      - OLLAMA_BASE_URL=http://ollama:11434
+    volumes:
+      - C:\Docker\Ollama\webui_data:/app/backend/data
+    restart: unless-stopped
+
+  # --- THE IMAGE LAB ---
+  comfyui:
+    image: ghcr.io/ai-dock/comfyui:latest-cuda
+    container_name: comfyui
+    ports:
+      - "8188:8188"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: all
+              capabilities: [gpu]
+    volumes:
+      - C:\Docker\Ollama\comfyui_data\models:/workspace/ComfyUI/models      # Persistent models
+      - C:\Docker\Ollama\comfyui_data\output:/workspace/ComfyUI/output      # Persistent generations
+      - C:\Docker\Ollama\comfyui_data\custom_nodes:/workspace/ComfyUI/custom_nodes
+    restart: unless-stopped

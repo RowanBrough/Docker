@@ -1,0 +1,5 @@
+{
+    "username": "admin",
+    "password": "*#F3#n9lZ#7r6xJ8vnNo7XE7g6brZI$EEDs4%xM$2FwtmnFQfilMwCuOOLohfDJ2",
+    "info": "This is NOT where you change your password. This file is only a means to give you a default password."
+}
