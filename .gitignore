@@ -26,9 +26,10 @@ Ollama/comfyui_data/
 Ollama/ollama_data/
 Ollama/webui_data/
 
-# Crafty Controller: ignore all except config
+# Crafty Controller: ignore all except config and docker-compose
 crafty-controller/*
 !crafty-controller/config/
+!crafty-controller/docker-compose.yaml
 
 # MediaServer appdata
 MediaServer/appdata/npm/data/logs

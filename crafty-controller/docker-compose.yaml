@@ -1,0 +1,23 @@
+services:
+  crafty:
+    container_name: crafty-controller
+    image: registry.gitlab.com/crafty-controller/crafty-4:latest
+    restart: unless-stopped
+    environment:
+      - TZ=Etc/UTC # Change to your timezone, e.g., America/New_York
+    networks:
+      - npm_network  # Must match your existing NPM network name
+    ports:
+      - "8000:8000"       # HTTP Web Portal
+      - "8443:8443"       # HTTPS Web Portal
+      - "25565-25575:25565-25575" # Minecraft Server Port Range (TCP/UDP)
+    volumes:
+      - C:\Docker\crafty-controller\backups:/crafty/backups
+      - C:\Docker\crafty-controller\config:/crafty/app/config/
+      - C:\Docker\crafty-controller\logs:/crafty/logs
+      - C:\Docker\crafty-controller\npm:/crafty/npm
+      - C:\Docker\crafty-controller\servers:/crafty/servers
+
+networks:
+  npm_network:
+    external: true
