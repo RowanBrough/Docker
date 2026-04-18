@@ -22,26 +22,31 @@ Thumbs.db
 keys.json
 
 # Ollama data (models, cache, etc.)
-Ollama/comfyui_data/
 Ollama/ollama_data/
 Ollama/webui_data/
+Ollama/comfyui_data/models/*
+Ollama/comfyui_data/output/*
+Ollama/comfyui_data/custom_nodes/
 
-# Crafty Controller: ignore all except config and docker-compose
+# Crafty Controller: ignore all except config, docker-compose, and retained folders
 crafty-controller/*
 !crafty-controller/config/
 !crafty-controller/docker-compose.yaml
+!crafty-controller/backups/
+!crafty-controller/logs/
+!crafty-controller/npm/
+!crafty-controller/servers/
+crafty-controller/backups/*
+crafty-controller/logs/*
+crafty-controller/npm/*
+crafty-controller/servers/*
 
 # MediaServer appdata
-MediaServer/appdata/npm/data/logs
-MediaServer/appdata/overseerr/.cache
-MediaServer/appdata/overseerr/logs
-MediaServer/appdata/overseerr/db/
-MediaServer/appdata/plex/
-MediaServer/appdata/prowlarr/
-!MediaServer/appdata/prowlarr/config.xml
-MediaServer/appdata/qbittorrent/
-MediaServer/appdata/radarr/
-!MediaServer/appdata/radarr/config.xml
-MediaServer/appdata/sonarr/
-!MediaServer/appdata/sonarr/config.xml
-!MediaServer/appdata/overseerr/settings.json
+MediaServer/appdata/npm/data/*
+MediaServer/appdata/npm/letsencrypt/*
+MediaServer/appdata/plex/*
+MediaServer/appdata/sonarr/*
+MediaServer/appdata/radarr/*
+MediaServer/appdata/overseerr/*
+MediaServer/appdata/prowlarr/*
+MediaServer/appdata/qbittorrent/*
