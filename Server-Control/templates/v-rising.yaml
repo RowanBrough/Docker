@@ -1,0 +1,50 @@
+# V Rising dedicated server, using the trueosiris/vrising image.
+# The game only ships a Windows server, so this image runs it with Wine and
+# installs/updates it through SteamCMD on each start. The first start can
+# take up to 10 minutes; "fixme:winsock" lines in the log are harmless.
+# Docs: https://github.com/TrueOsiris/docker-vrising
+#
+# Any setting in ServerHostSettings.json or ServerGameSettings.json can be
+# set with an environment variable: HOST_SETTINGS_<Name> or
+# GAME_SETTINGS_<Name>, using __ for nested keys (e.g. HOST_SETTINGS_Rcon__Port).
+id: v-rising
+name: V Rising
+description: Vampire survival. Runs the Windows server under Wine; first start can take 10 minutes.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/1604030/header.jpg
+source:
+  image: trueosiris/vrising:latest
+# The game advertises its own ports, so the container uses the host's numbers.
+match_host_ports: true
+ports:
+  - { name: game, container: 9876, protocol: udp }
+  - { name: query, container: 9877, protocol: udp }
+  - { name: rcon, container: 25575, protocol: tcp, public: false }
+data_path: /mnt/vrising
+env:
+  SERVERNAME: "{{server_name}}"
+  GAMEPORT: "{{port:game}}"
+  QUERYPORT: "{{port:query}}"
+  HOST_SETTINGS_Rcon__Enabled: "true"
+  HOST_SETTINGS_Rcon__Port: "{{port:rcon}}"
+settings:
+  - { key: WORLDNAME, label: World name, type: string, default: world1, description: Saves are kept per world name. }
+  - { key: HOST_SETTINGS_MaxConnectedUsers, label: Max players, type: number, default: 10 }
+  - { key: HOST_SETTINGS_Password, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - key: GAME_SETTINGS_GameModeType
+    label: Game mode
+    type: select
+    options: [PvE, PvP]
+    default: PvE
+  - { key: TZ, label: Time zone, type: string, default: Africa/Johannesburg }
+config_files:
+  - /mnt/vrising/persistentdata/Settings/ServerHostSettings.json
+  - /mnt/vrising/persistentdata/Settings/ServerGameSettings.json
+control:
+  type: rcon
+  port: rcon
+  password_env: HOST_SETTINGS_Rcon__Password
+limits:
+  cpus: 4
+  memory: 8G
+players: { type: a2s, port: query }
+backup_paths: [persistentdata]

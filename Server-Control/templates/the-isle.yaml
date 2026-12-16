@@ -1,0 +1,70 @@
+# The Isle (Evrima branch) dedicated server, using the
+# ghcr.io/auhrus/theisleevrima image (installs the Linux server with SteamCMD).
+# Docs: https://github.com/Auhrus/theisle-evrima-docker-server
+id: the-isle
+name: The Isle (Evrima)
+description: Survive as a dinosaur on a hostile island. Evrima branch, Gateway map.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/376210/header.jpg
+source:
+  image: ghcr.io/auhrus/theisleevrima:latest
+match_host_ports: true
+ports:
+  - { name: game, container: 7777, protocol: udp }
+  - { name: gametcp, container: 7777, protocol: tcp }
+data_path: "/home/steam/Steam/steamapps/common/The Isle Dedicated Server"
+env:
+  additionalcommands: "-Port={{port:game}}"
+  updateonstart: "true"
+  steambranch: evrima
+settings:
+  - { key: MAX_PLAYERS, label: Max players (new servers only), type: number, default: 30 }
+  - key: USE_PASSWORD
+    label: Password protected (new servers only)
+    type: select
+    options: ["false", "true"]
+    default: "false"
+  - { key: SERVER_PASSWORD, label: Join password (new servers only), type: string, default: "", description: "Used when password protected is true. Change it later in Game.ini." }
+  - { key: ADMIN_STEAM_IDS, label: Admin Steam IDs (new servers only), type: string, default: "", description: "Your SteamID64, e.g. 7656119... Separate several with commas." }
+  - key: ENABLE_HUMANS
+    label: Humans (new servers only)
+    type: select
+    options: ["false", "true"]
+    default: "false"
+# The server needs a Game.ini before it will start. This writes one on first
+# start; after that, edit TheIsle/Saved/Config/LinuxServer/Game.ini.
+write_files:
+  - path: TheIsle/Saved/Config/LinuxServer/Game.ini
+    if_missing: true
+    content: |
+      [/Script/TheIsle.TIGameStateBase]
+      AdminsSteamIDs={{setting:ADMIN_STEAM_IDS}}
+      WhitelistIDs=
+      VIPs=
+
+      [/Script/TheIsle.TIGameSession]
+      ServerName={{server_name}}
+      MapName=Gateway
+      MaxPlayerCount={{setting:MAX_PLAYERS}}
+      bEnableHumans={{setting:ENABLE_HUMANS}}
+      bQueueEnabled=false
+      bServerPassword={{setting:USE_PASSWORD}}
+      ServerPassword={{setting:SERVER_PASSWORD}}
+      bRconEnabled=false
+      bRandomWeatherEnabled=true
+      ServerDayLengthMinutes=45
+      ServerNightLengthMinutes=20
+      bServerWhitelist=false
+      bEnableGlobalChat=false
+      bSpawnPlants=true
+      bSpawnAI=true
+      bEnableMigration=true
+      bEnableDiets=true
+      GrowthMultiplier=1
+      bEnableMutations=true
+config_files:
+  - "/home/steam/Steam/steamapps/common/The Isle Dedicated Server/TheIsle/Saved/Config/LinuxServer/Game.ini"
+stop_timeout: 60
+limits:
+  cpus: 4
+  memory: 12G
+backup_paths: [TheIsle/Saved]

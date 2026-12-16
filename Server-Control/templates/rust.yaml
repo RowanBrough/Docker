@@ -1,0 +1,44 @@
+# Rust dedicated server, installed with SteamCMD (app 258550).
+# A new procedural map is made on first start; changing the seed or size
+# later makes a new map. Uses the classic RCON protocol (rcon.web 0).
+# Docs: https://wiki.facepunch.com/rust/Creating-a-server
+id: rust
+name: Rust
+description: Hardcore survival and raiding. Procedural maps; wipes by changing the seed.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/252490/header.jpg
+source:
+  steamcmd:
+    app_id: 258550
+    start: |
+      export LD_LIBRARY_PATH="$PWD/RustDedicated_Data/Plugins/x86_64:$LD_LIBRARY_PATH"
+      exec ./RustDedicated -batchmode -nographics -logfile - \
+        +server.port "$SC_PORT_GAME" +server.queryport "$SC_PORT_QUERY" \
+        +server.identity main +server.hostname "$SERVER_NAME" \
+        +server.maxplayers "$MAX_PLAYERS" +server.worldsize "$WORLD_SIZE" +server.seed "$SEED" \
+        +server.description "$DESCRIPTION" +server.saveinterval 300 \
+        +rcon.web 0 +rcon.port "$SC_PORT_RCON" +rcon.password "$CONSOLE_PASSWORD" \
+        +app.port -1
+match_host_ports: true
+ports:
+  - { name: game, container: 28015, protocol: udp }
+  - { name: query, container: 28016, protocol: udp }
+  - { name: rcon, container: 28017, protocol: tcp, public: false }
+data_path: /data
+settings:
+  - { key: MAX_PLAYERS, label: Max players, type: number, default: 20 }
+  - { key: WORLD_SIZE, label: Map size (1000 to 6000), type: number, default: 3500 }
+  - { key: SEED, label: Map seed, type: number, default: 12345, description: Change it to get a different map (a wipe). }
+  - { key: DESCRIPTION, label: Server description, type: string, default: "Friends only" }
+config_files:
+  - /data/server/server/main/cfg/server.cfg
+control:
+  type: rcon
+  port: rcon
+  save_command: server.save
+  stop_command: quit
+stop_timeout: 90
+limits:
+  cpus: 4
+  memory: 12G
+players: { type: a2s, port: query }
+backup_paths: [server/server/main]

@@ -1,0 +1,58 @@
+# 7 Days to Die dedicated server, installed with SteamCMD (app 294420).
+# The game tells clients which ports to use, so the container listens on the
+# same port numbers as the host (match_host_ports) and we write them into
+# serverconfig.xml before starting.
+id: 7-days-to-die
+name: 7 Days to Die
+description: Dedicated server installed and updated through SteamCMD on every start.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/251570/header.jpg
+source:
+  steamcmd:
+    app_id: 294420
+    start: |
+      # Change a <property name="..." value="..."/> line in serverconfig.xml.
+      setprop() { sed -i "s|<property name=\"$1\"[[:space:]]*value=\"[^\"]*\"|<property name=\"$1\" value=\"$2\"|" serverconfig.xml; }
+      setprop ServerName "$SERVER_NAME"
+      setprop ServerPassword "$SERVER_PASSWORD"
+      setprop ServerMaxPlayerCount "$MAX_PLAYERS"
+      setprop GameDifficulty "$GAME_DIFFICULTY"
+      setprop ServerPort "$SC_PORT_GAME"
+      setprop TelnetEnabled true
+      setprop TelnetPort "$SC_PORT_TELNET"
+      setprop TelnetPassword "$CONSOLE_PASSWORD"
+      setprop WebDashboardEnabled false
+      # Keep saves and player data in the server's folder (the game
+      # otherwise writes them inside the container, lost on rebuild).
+      export HOME=/data/userdata
+      mkdir -p "$HOME"
+      export LD_LIBRARY_PATH=.
+      exec ./7DaysToDieServer.x86_64 -logfile /dev/stdout -quit -batchmode -nographics -configfile=serverconfig.xml -dedicated
+match_host_ports: true
+ports:
+  - { name: game, container: 26900, protocol: tcp }
+  - { name: game-udp, container: 26900, protocol: udp }
+  - { name: udp1, container: 26901, protocol: udp }
+  - { name: udp2, container: 26902, protocol: udp }
+  - { name: telnet, container: 8081, protocol: tcp, public: false }
+data_path: /data
+settings:
+  - { key: SERVER_PASSWORD, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - { key: MAX_PLAYERS, label: Max players, type: number, default: 8 }
+  - key: GAME_DIFFICULTY
+    label: Difficulty (0 easiest to 5 hardest)
+    type: select
+    options: ["0", "1", "2", "3", "4", "5"]
+    default: "2"
+config_files:
+  - /data/server/serverconfig.xml
+control:
+  type: telnet
+  port: telnet
+  save_command: saveworld
+  stop_command: shutdown
+limits:
+  cpus: 4
+  memory: 12G
+players: { type: console, command: lp, count_regex: 'Total of (\d+) in the game', max_setting: MAX_PLAYERS }
+# The game files in server/ can be downloaded again, so backups skip them.
+backup_exclude: [server]

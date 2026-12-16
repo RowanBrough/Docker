@@ -1,0 +1,56 @@
+# ARK: Survival Evolved dedicated server, installed with SteamCMD (app 376030,
+# native Linux server). The install is about 20 GB. Settings beyond these are
+# in GameUserSettings.ini and Game.ini (Files tab), restart after editing.
+# Docs: https://ark.wiki.gg/wiki/Dedicated_server_setup
+id: ark-survival-evolved
+name: "ARK: Survival Evolved"
+description: The original ARK. Native Linux server, so it runs lighter than Ascended.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/346110/header.jpg
+source:
+  steamcmd:
+    app_id: 376030
+    start: |
+      url="$MAP?listen?SessionName=$SERVER_NAME?Port=$SC_PORT_GAMEPLAY?QueryPort=$SC_PORT_GAME"
+      url="$url?MaxPlayers=$MAX_PLAYERS?ServerPassword=$SERVER_PASSWORD?ServerAdminPassword=$CONSOLE_PASSWORD"
+      url="$url?RCONEnabled=True?RCONPort=$SC_PORT_RCON?ServerPVE=$PVE"
+      args=("$url" -server -log -NoBattlEye)
+      [ -n "$MODS" ] && args+=("-automanagedmods" "-GameModIds=$MODS")
+      exec ./ShooterGame/Binaries/Linux/ShooterGameServer "${args[@]}"
+match_host_ports: true
+# Port is the game port; ARK also uses the next number (raw UDP socket).
+# Players find the server by its query port.
+ports:
+  - { name: gameplay, container: 7777, protocol: udp }
+  - { name: raw, container: 7778, protocol: udp }
+  - { name: game, container: 7779, protocol: udp }
+  - { name: rcon, container: 27020, protocol: tcp, public: false }
+data_path: /data
+settings:
+  - key: MAP
+    label: Map
+    type: select
+    options: [TheIsland, TheCenter, ScorchedEarth_P, Ragnarok, Aberration_P, Extinction, Valguero_P, Genesis, CrystalIsles, Gen2, LostIsland, Fjordur]
+    default: TheIsland
+    description: DLC maps other than the free ones need the players to own them.
+  - { key: MAX_PLAYERS, label: Max players, type: number, default: 20 }
+  - { key: SERVER_PASSWORD, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - key: PVE
+    label: PvE only
+    type: select
+    options: ["True", "False"]
+    default: "True"
+  - { key: MODS, label: Workshop mod IDs, type: string, default: "", description: "Optional, comma separated." }
+config_files:
+  - /data/server/ShooterGame/Saved/Config/LinuxServer/GameUserSettings.ini
+  - /data/server/ShooterGame/Saved/Config/LinuxServer/Game.ini
+control:
+  type: rcon
+  port: rcon
+  save_command: SaveWorld
+  stop_command: DoExit
+stop_timeout: 120
+limits:
+  cpus: 4
+  memory: 12G
+players: { type: a2s, port: game }
+backup_paths: [server/ShooterGame/Saved]

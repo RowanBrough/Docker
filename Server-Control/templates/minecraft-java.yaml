@@ -1,0 +1,56 @@
+# Minecraft Java Edition, using the itzg/minecraft-server image.
+# The image handles every server type (Paper, Fabric, Forge...) and version
+# itself, based on the TYPE and VERSION variables below.
+# Docs: https://docker-minecraft-server.readthedocs.io/
+id: minecraft-java
+name: Minecraft (Java)
+description: Vanilla or modded Minecraft. Pick a server type and version.
+# Banner picture: templates/art/minecraft.jpg (Minecraft is not on Steam).
+picture: art/minecraft.jpg
+source:
+  image: itzg/minecraft-server:latest
+ports:
+  - { name: game, container: 25565, protocol: tcp }
+  - { name: rcon, container: 25575, protocol: tcp, public: false }
+data_path: /data
+env:
+  EULA: "TRUE"
+  ENABLE_RCON: "true"
+settings:
+  - key: TYPE
+    label: Server type
+    type: select
+    options: [VANILLA, PAPER, PURPUR, FABRIC, QUILT, FORGE, NEOFORGE]
+    default: PAPER
+    description: Paper and Purpur run plugins. Fabric, Quilt, Forge and NeoForge run mods.
+  - key: VERSION
+    label: Minecraft version
+    type: select
+    options_from: minecraft-versions
+    default: LATEST
+  - key: MODRINTH_PROJECTS
+    label: Mods or plugins from Modrinth
+    type: list
+    description: Project names from modrinth.com, e.g. lithium or luckperms. You can also upload jar files later.
+    show_if: { TYPE: [PAPER, PURPUR, FABRIC, QUILT, FORGE, NEOFORGE] }
+  - { key: MEMORY, label: Memory for Java, type: string, default: 4G }
+  - key: DIFFICULTY
+    label: Difficulty
+    type: select
+    options: [peaceful, easy, normal, hard]
+    default: normal
+  - { key: MAX_PLAYERS, label: Max players, type: number, default: 10 }
+  - { key: MOTD, label: Message of the day, type: string, default: A Server Control server }
+  - { key: ONLINE_MODE, label: Require Mojang accounts, type: boolean, default: true }
+config_files:
+  - /data/server.properties
+control:
+  type: rcon
+  port: rcon
+  password_env: RCON_PASSWORD
+  save_command: save-all
+  stop_command: stop
+limits:
+  cpus: 2
+  memory: 6G
+players: { type: minecraft, port: game }

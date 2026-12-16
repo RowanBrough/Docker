@@ -1,0 +1,42 @@
+# Counter-Strike 2 dedicated server, using the joedwards32/cs2 image.
+# Needs a Steam game server token (free) for app 730, and about 60 GB of disk.
+# Docs: https://github.com/joedwards32/CS2
+id: counter-strike-2
+name: Counter-Strike 2
+description: Casual, competitive or deathmatch with friends. Needs a free Steam server token.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/730/header.jpg
+source:
+  image: joedwards32/cs2:latest
+ports:
+  - { name: game, container: 27015, protocol: udp }
+  - { name: rcon, container: 27015, protocol: tcp, public: false }
+data_path: /home/steam/cs2-dedicated
+env:
+  CS2_SERVERNAME: "{{server_name}}"
+  CS2_PORT: "27015"
+settings:
+  - { key: SRCDS_TOKEN, label: Steam game server token, type: string, required: true, description: "Make one at steamcommunity.com/dev/managegameservers using app ID 730." }
+  - key: CS2_GAMEALIAS
+    label: Game mode
+    type: select
+    options: [casual, competitive, wingman, deathmatch, armsrace]
+    default: casual
+  - key: CS2_STARTMAP
+    label: Start map
+    type: select
+    options: [de_dust2, de_inferno, de_mirage, de_nuke, de_overpass, de_ancient, de_anubis, de_vertigo, de_train, cs_office, cs_italy]
+    default: de_dust2
+  - { key: CS2_MAXPLAYERS, label: Max players, type: number, default: 10 }
+  - { key: CS2_PW, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - { key: CS2_BOT_QUOTA, label: Bots, type: number, default: 0 }
+config_files:
+  - /home/steam/cs2-dedicated/game/csgo/cfg/server.cfg
+control:
+  type: rcon
+  port: rcon
+  password_env: CS2_RCONPW
+limits:
+  cpus: 4
+  memory: 6G
+players: { type: a2s, port: game }
+backup_paths: [game/csgo/cfg]

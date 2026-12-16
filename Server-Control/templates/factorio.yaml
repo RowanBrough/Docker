@@ -1,0 +1,37 @@
+# Factorio headless server, using the factoriotools/factorio image.
+# Docs: https://github.com/factoriotools/factorio-docker
+# A new map is generated on first start. Server options are in
+# config/server-settings.json in the server's files.
+id: factorio
+name: Factorio
+description: Factory building. A new map is generated on first start.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/427520/header.jpg
+source:
+  image: factoriotools/factorio:stable
+match_host_ports: true
+ports:
+  - { name: game, container: 34197, protocol: udp }
+  - { name: rcon, container: 27015, protocol: tcp, public: false }
+data_path: /factorio
+env:
+  PORT: "{{port:game}}"
+  RCON_PORT: "{{port:rcon}}"
+  GENERATE_NEW_SAVE: "true"
+  LOAD_LATEST_SAVE: "true"
+# The image reads its RCON password from this file.
+write_files:
+  - { path: config/rconpw, content: "{{console_password}}" }
+settings:
+  - { key: SAVE_NAME, label: Save name, type: string, default: world }
+config_files:
+  - /factorio/config/server-settings.json
+  - /factorio/config/map-gen-settings.json
+control:
+  type: rcon
+  port: rcon
+  save_command: /server-save
+stop_timeout: 120
+limits:
+  cpus: 2
+  memory: 4G
+players: { type: console, command: /players online count, count_regex: 'Online players \((\d+)\)' }

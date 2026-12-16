@@ -1,0 +1,28 @@
+# Satisfactory dedicated server, using the wolveix/satisfactory-server image.
+# Docs: https://github.com/wolveix/satisfactory-server
+# After the first start, open the in-game Server Manager, add this server's
+# address and claim it to set the admin password.
+id: satisfactory
+name: Satisfactory
+description: Co-op factory building. Claim the server in-game after the first start.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/526870/header.jpg
+source:
+  image: wolveix/satisfactory-server:latest
+match_host_ports: true
+ports:
+  - { name: game, container: 7777, protocol: tcp }
+  - { name: game-udp, container: 7777, protocol: udp }
+  # Really 8888, but moved next to the game port via SERVERMESSAGINGPORT.
+  - { name: messaging, container: 7778, protocol: tcp }
+data_path: /config
+env:
+  SERVERGAMEPORT: "{{port:game}}"
+  SERVERMESSAGINGPORT: "{{port:messaging}}"
+settings:
+  - { key: MAXPLAYERS, label: Max players, type: number, default: 4 }
+  - { key: AUTOSAVENUM, label: Autosaves to keep, type: number, default: 5 }
+stop_timeout: 120
+limits:
+  cpus: 4
+  memory: 16G
+backup_paths: [saved]

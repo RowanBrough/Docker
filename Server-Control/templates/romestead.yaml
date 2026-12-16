@@ -1,0 +1,29 @@
+# Romestead dedicated server, using the indifferentbroccoli/romestead-server-docker image.
+# Docs: https://github.com/indifferentbroccoli/romestead-server-docker
+#
+# Romestead has no RCON. The image reads commands from a pipe, so the
+# dashboard runs `echo "<command>" > /tmp/romestead-stdin` inside the
+# container. Stopping the container makes the image save first.
+id: romestead
+name: Romestead
+description: Co-op Roman settlement survival. A world is created on first start.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/1805320/header.jpg
+source:
+  image: indifferentbroccoli/romestead-server-docker:latest
+match_host_ports: true
+ports:
+  - { name: game, container: 8050, protocol: udp }
+data_path: /home/steam/server-files
+env:
+  PORT: "{{port:game}}"
+settings:
+  - { key: MAX_PLAYERS, label: Max players, type: number, default: 8 }
+  - { key: PASSWORD, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - { key: ENABLE_CHEATS, label: Allow cheats, type: boolean, default: false }
+control:
+  type: exec
+  exec: echo "$SC_CMD" > /tmp/romestead-stdin
+  save_command: save
+limits:
+  cpus: 4
+  memory: 8G

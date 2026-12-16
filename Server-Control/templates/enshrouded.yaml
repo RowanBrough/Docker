@@ -1,0 +1,30 @@
+# Enshrouded dedicated server, using the sknnr/enshrouded-dedicated-server
+# image (runs the Windows server under Proton).
+# Docs: https://github.com/jsknnr/enshrouded-server
+id: enshrouded
+name: Enshrouded
+description: Co-op survival and building, up to 16 players.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/1203620/header.jpg
+source:
+  image: sknnr/enshrouded-dedicated-server:latest
+match_host_ports: true
+# Enshrouded now uses a single UDP port (the query port, default 15637).
+ports:
+  - { name: game, container: 15637, protocol: udp }
+# The whole install folder is kept, so restarts don't re-download the game.
+# Saves are in savegame/, settings in enshrouded_server.json.
+data_path: /home/steam/enshrouded
+env:
+  SERVER_NAME: "{{server_name}}"
+  PORT: "{{port:game}}"
+settings:
+  - { key: SERVER_PASSWORD, label: Join password, type: string, default: "", description: Leave empty for a public server. }
+  - { key: SERVER_SLOTS, label: Max players (up to 16), type: number, default: 16 }
+config_files:
+  - /home/steam/enshrouded/enshrouded_server.json
+stop_timeout: 90
+limits:
+  cpus: 4
+  memory: 16G
+players: { type: a2s, port: game }
+backup_paths: [savegame, enshrouded_server.json]

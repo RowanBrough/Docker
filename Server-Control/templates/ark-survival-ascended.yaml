@@ -1,0 +1,46 @@
+# ARK: Survival Ascended dedicated server, using the sknnr/ark-ascended-server
+# image (runs the Windows server under Proton). The game itself (about 12 GB)
+# lives inside the container and is downloaded again if the server is
+# rebuilt; saves and settings are kept in the server's folder.
+# Docs: https://github.com/jsknnr/ark-ascended-server
+id: ark-survival-ascended
+name: "ARK: Survival Ascended"
+description: "The Unreal 5 remake of ARK. Heavy, so plan on 16 GB of memory per server."
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/2399830/header.jpg
+source:
+  image: sknnr/ark-ascended-server:latest
+match_host_ports: true
+# Ascended has a single game port (no query port).
+ports:
+  - { name: game, container: 7777, protocol: udp }
+  - { name: rcon, container: 27020, protocol: tcp, public: false }
+data_path: /home/steam/ark/ShooterGame/Saved
+env:
+  SESSION_NAME: "{{server_name}}"
+  GAME_PORT: "{{port:game}}"
+  RCON_PORT: "{{port:rcon}}"
+  EXTRA_FLAGS: "-WinLiveMaxPlayers={{setting:MAX_PLAYERS}}"
+settings:
+  - key: SERVER_MAP
+    label: Map
+    type: select
+    options: [TheIsland_WP, ScorchedEarth_WP, TheCenter_WP, Aberration_WP, Extinction_WP, Ragnarok_WP, Valguero_WP, LostColony_WP]
+    default: TheIsland_WP
+    description: Paid DLC maps need the players to own them.
+  - { key: MAX_PLAYERS, label: Max players, type: number, default: 20 }
+  - { key: SERVER_PASSWORD, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - { key: EXTRA_SETTINGS, label: Extra settings, type: string, default: "?ServerPVE=True", description: "Added to the start line, e.g. ?ServerPVE=True?ServerHardcore=True" }
+  - { key: MODS, label: CurseForge mod IDs, type: string, default: "", description: "Optional, comma separated." }
+config_files:
+  - /home/steam/ark/ShooterGame/Saved/Config/WindowsServer/GameUserSettings.ini
+  - /home/steam/ark/ShooterGame/Saved/Config/WindowsServer/Game.ini
+control:
+  type: rcon
+  port: rcon
+  password_env: SERVER_ADMIN_PASSWORD
+  save_command: SaveWorld
+stop_timeout: 120
+limits:
+  cpus: 6
+  memory: 16G
+backup_exclude: [Logs]

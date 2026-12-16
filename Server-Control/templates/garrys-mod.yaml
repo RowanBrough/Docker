@@ -1,0 +1,46 @@
+# Garry's Mod dedicated server, installed with SteamCMD (app 4020, the
+# 64-bit "x86-64" branch). Workshop addons: set a collection ID and add
+# GSLT if you want it listed publicly.
+# Docs: https://wiki.facepunch.com/gmod/Downloading_a_Dedicated_Server
+id: garrys-mod
+name: Garry's Mod
+description: Sandbox and custom game modes (TTT, Prop Hunt, DarkRP) with Workshop collections.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/4000/header.jpg
+source:
+  steamcmd:
+    app_id: 4020
+    beta: x86-64
+    start: |
+      args=(-game garrysmod -console -norestart -port "$SC_PORT_GAME"
+            +maxplayers "$MAX_PLAYERS" +map "$MAP" +gamemode "$GAMEMODE"
+            +hostname "$SERVER_NAME" +rcon_password "$CONSOLE_PASSWORD" +sv_password "$SERVER_PASSWORD")
+      [ -n "$WORKSHOP_COLLECTION" ] && args+=(+host_workshop_collection "$WORKSHOP_COLLECTION")
+      [ -n "$GSLT" ] && args+=(+sv_setsteamaccount "$GSLT")
+      exec ./srcds_run_x64 "${args[@]}"
+# Players connect to the game port; RCON runs over TCP on the same number.
+ports:
+  - { name: game, container: 27015, protocol: udp }
+  - { name: rcon, container: 27015, protocol: tcp, public: false }
+data_path: /data
+settings:
+  - key: GAMEMODE
+    label: Game mode
+    type: select
+    options: [sandbox, terrortown, prop_hunt, darkrp, murder]
+    default: sandbox
+    description: The game mode's files must be installed (from the Workshop collection or the Files tab) for anything but sandbox and terrortown.
+  - { key: MAP, label: Start map, type: string, default: gm_construct }
+  - { key: MAX_PLAYERS, label: Max players, type: number, default: 16 }
+  - { key: SERVER_PASSWORD, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - { key: WORKSHOP_COLLECTION, label: Workshop collection ID, type: string, default: "", description: "Optional. The number at the end of the collection's Steam link." }
+  - { key: GSLT, label: Steam game server token, type: string, default: "", description: "Optional. Lists the server publicly; make one at steamcommunity.com/dev/managegameservers for app 4000." }
+config_files:
+  - /data/server/garrysmod/cfg/server.cfg
+control:
+  type: rcon
+  port: rcon
+limits:
+  cpus: 2
+  memory: 4G
+players: { type: a2s, port: game }
+backup_paths: [server/garrysmod/cfg, server/garrysmod/data, server/garrysmod/sv.db, server/garrysmod/addons]

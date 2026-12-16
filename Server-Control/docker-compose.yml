@@ -1,0 +1,50 @@
+services:
+  server-control:
+    build: .
+    container_name: server-control
+    restart: unless-stopped
+    ports:
+      # Change DASHBOARD_PORT in .env if 8090 is already in use. The
+      # dashboard listens on 8090 inside the container too.
+      - "${DASHBOARD_PORT:-8090}:8090"
+    volumes:
+      # Lets the dashboard control Docker. This is powerful: anyone who can
+      # misuse the dashboard can misuse Docker, so keep logins tight.
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Database and every game server's files.
+      - ./data:/data
+      # Game templates. Edit or add YAML files, then run `docker compose restart`.
+      - ./templates:/app/templates
+      # A UI built with `docker compose run --rm ui` is served from here,
+      # instead of the copy inside the image. Just refresh the browser.
+      - ./frontend/dist:/app/ui:ro
+    environment:
+      # The data folder as the Docker engine sees it. See README.
+      SC_HOST_DATA_DIR: ${HOST_DATA_DIR}
+      SC_PORT_RANGE: ${PORT_RANGE:-27000-27100}
+      SC_SECURE_COOKIES: ${SECURE_COOKIES:-false}
+      SC_UI_DIR: /app/ui
+    networks:
+      - sc-games
+
+  # Rebuilds only the web page (about 15-30 seconds):
+  #   docker compose run --rm ui
+  # then refresh the browser. Rust changes still need --build.
+  ui:
+    image: node:22-bookworm-slim
+    profiles: ["tools"]        # never started by `docker compose up`
+    working_dir: /web
+    volumes:
+      - ./frontend:/web
+      # Linux packages kept in a Docker volume, separate from Windows.
+      - ui-node-modules:/web/node_modules
+    command: sh -c "npm install --no-audit --no-fund && npm run build"
+
+volumes:
+  ui-node-modules:
+
+networks:
+  # Shared with every game container so the dashboard can reach RCON and
+  # Telnet consoles privately, by container name.
+  sc-games:
+    name: sc-games

@@ -1,0 +1,33 @@
+# Windrose dedicated server, using the indifferentbroccoli/windrose-server-docker
+# image (runs the Windows server under Wine, installs and updates it with
+# SteamCMD on every start).
+#
+# Players join with an invite code (a peer-to-peer connection), so no ports
+# need to be forwarded. The code is kept in R5/ServerDescription.json and
+# shown on the server page once the server has started.
+# Docs: https://github.com/indifferentbroccoli/windrose-server-docker
+id: windrose
+name: Windrose
+description: Pirate survival and sea battles, up to 10 players. Players join with an invite code, no port forwarding needed.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/3041230/header.jpg
+source:
+  image: indifferentbroccoli/windrose-server-docker:latest
+ports: []
+data_path: /home/steam/server-files
+connect_info_file: R5/ServerDescription.json
+connect_info_json: /ServerDescription_Persistent/InviteCode
+env:
+  UPDATE_ON_START: "true"
+  USE_DIRECT_CONNECTION: "false"
+settings:
+  - { key: INVITE_CODE, label: Invite code, type: string, default: "", description: "At least 6 letters or numbers, case sensitive. Leave empty and the server makes one up." }
+  - { key: SERVER_PASSWORD, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - { key: MAX_PLAYERS, label: Max players, type: number, default: 10 }
+  - { key: USER_SELECTED_REGION, label: Connection region, type: string, default: "", description: "EU, SEA or CIS. Leave empty to pick automatically." }
+config_files:
+  - /home/steam/server-files/R5/ServerDescription.json
+stop_timeout: 60
+limits:
+  cpus: 4
+  memory: 16G
+backup_paths: [R5/Saved, R5/ServerDescription.json]

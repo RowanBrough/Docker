@@ -1,0 +1,42 @@
+# Terraria with tModLoader, using the jacobsmile/tmodloader1.4 image.
+# Docs: https://github.com/JACOBSMILE/tmodloader1.4
+# Mods are Steam Workshop IDs. Commands go in through the image's `inject`
+# script, so Save works without RCON.
+id: terraria-tmodloader
+name: Terraria (tModLoader)
+description: Terraria with mod support. World size and difficulty apply to new worlds only.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/1281930/header.jpg
+source:
+  image: jacobsmile/tmodloader1.4:latest
+match_host_ports: true
+ports:
+  - { name: game, container: 7777, protocol: tcp }
+data_path: /data
+env:
+  TMOD_PORT: "{{port:game}}"
+  TMOD_SHUTDOWN_MESSAGE: Server is shutting down, see you soon!
+settings:
+  - { key: TMOD_PASS, label: Join password, type: string, required: true, description: Type N/A for no password. }
+  - { key: TMOD_WORLDNAME, label: World name, type: string, default: World }
+  - key: TMOD_WORLDSIZE
+    label: World size (1 small, 2 medium, 3 large)
+    type: select
+    options: ["1", "2", "3"]
+    default: "2"
+  - key: TMOD_DIFFICULTY
+    label: Difficulty (0 normal, 1 expert, 2 master, 3 journey)
+    type: select
+    options: ["0", "1", "2", "3"]
+    default: "0"
+  - { key: TMOD_MAXPLAYERS, label: Max players, type: number, default: 8 }
+  - { key: TMOD_MOTD, label: Message of the day, type: string, default: Welcome! }
+  - { key: TMOD_AUTODOWNLOAD, label: Workshop mods to download, type: list, description: Steam Workshop IDs. }
+  - { key: TMOD_ENABLEDMODS, label: Workshop mods to enable, type: list, description: Usually the same IDs as above. }
+control:
+  type: exec
+  exec: inject "$SC_CMD"
+  save_command: save
+stop_timeout: 60
+limits:
+  cpus: 2
+  memory: 4G

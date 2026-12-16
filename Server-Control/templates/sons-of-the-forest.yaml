@@ -1,0 +1,67 @@
+# Sons of the Forest dedicated server, using the
+# jammsen/sons-of-the-forest-dedicated-server image (runs the Windows server
+# under Wine, installs it with SteamCMD).
+# Docs: https://github.com/jammsen/docker-sons-of-the-forest-dedicated-server
+id: sons-of-the-forest
+name: Sons of the Forest
+description: Co-op survival horror sequel to The Forest, up to 8 players.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/1326470/header.jpg
+source:
+  image: jammsen/sons-of-the-forest-dedicated-server:latest
+match_host_ports: true
+# Three UDP ports next to each other. "game" is the query port, which is the
+# one players add to their Steam favourites.
+ports:
+  - { name: gameplay, container: 8766, protocol: udp }
+  - { name: game, container: 8767, protocol: udp }
+  - { name: blobsync, container: 8768, protocol: udp }
+data_path: /sonsoftheforest
+env:
+  ALWAYS_UPDATE_ON_START: "true"
+  SKIP_NETWORK_ACCESSIBILITY_TEST: "true"
+settings:
+  - { key: SERVER_PASSWORD, label: Join password (new servers only), type: string, default: "", description: "Leave empty for no password. Change it later in userdata/dedicatedserver.cfg." }
+  - { key: MAX_PLAYERS, label: Max players (new servers only), type: number, default: 8 }
+  - key: GAME_MODE
+    label: Difficulty (new servers only)
+    type: select
+    options: [Normal, Hard, HardSurvival, Peaceful, Creative]
+    default: Normal
+# The image only writes its own config when there isn't one, so this sets the
+# ports on first start. After that, change things in userdata/dedicatedserver.cfg.
+write_files:
+  - path: userdata/dedicatedserver.cfg
+    if_missing: true
+    content: |
+      {
+        "IpAddress": "0.0.0.0",
+        "GamePort": {{port:gameplay}},
+        "QueryPort": {{port:game}},
+        "BlobSyncPort": {{port:blobsync}},
+        "ServerName": "{{server_name}}",
+        "MaxPlayers": {{setting:MAX_PLAYERS}},
+        "Password": "{{setting:SERVER_PASSWORD}}",
+        "LanOnly": false,
+        "SaveSlot": 1,
+        "SaveMode": "Continue",
+        "GameMode": "{{setting:GAME_MODE}}",
+        "SaveInterval": 600,
+        "IdleDayCycleSpeed": 0.0,
+        "IdleTargetFramerate": 5,
+        "ActiveTargetFramerate": 60,
+        "LogFilesEnabled": false,
+        "TimestampLogFilenames": true,
+        "TimestampLogEntries": true,
+        "SkipNetworkAccessibilityTest": true,
+        "GameSettings": {},
+        "CustomGameModeSettings": {}
+      }
+config_files:
+  - /sonsoftheforest/userdata/dedicatedserver.cfg
+  - /sonsoftheforest/userdata/ownerswhitelist.txt
+stop_timeout: 60
+limits:
+  cpus: 4
+  memory: 12G
+players: { type: a2s, port: game }
+backup_paths: [userdata]

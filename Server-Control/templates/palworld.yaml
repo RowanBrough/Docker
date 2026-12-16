@@ -1,0 +1,41 @@
+# Palworld dedicated server, using the thijsvanloef/palworld-server-docker image.
+# Docs: https://github.com/thijsvanloef/palworld-server-docker
+id: palworld
+name: Palworld
+description: Creature-collecting survival. Installs and updates through SteamCMD on each start.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/1623730/header.jpg
+source:
+  image: thijsvanloef/palworld-server-docker:latest
+match_host_ports: true
+ports:
+  - { name: game, container: 8211, protocol: udp }
+  # The real query port is 27015, but QUERY_PORT below moves it next to the
+  # game port so both fit in one small block of host ports.
+  - { name: query, container: 8212, protocol: udp }
+  - { name: rcon, container: 25575, protocol: tcp, public: false }
+data_path: /palworld
+env:
+  SERVER_NAME: "{{server_name}}"
+  PORT: "{{port:game}}"
+  QUERY_PORT: "{{port:query}}"
+  RCON_ENABLED: "true"
+  RCON_PORT: "{{port:rcon}}"
+settings:
+  - { key: PLAYERS, label: Max players (1 to 32), type: number, default: 16 }
+  - { key: SERVER_PASSWORD, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - { key: SERVER_DESCRIPTION, label: Description, type: string, default: "" }
+  - { key: COMMUNITY, label: List in the community server browser, type: boolean, default: false }
+config_files:
+  - /palworld/Pal/Saved/Config/LinuxServer/PalWorldSettings.ini
+control:
+  type: rcon
+  port: rcon
+  # The admin password doubles as the RCON password.
+  password_env: ADMIN_PASSWORD
+  save_command: Save
+limits:
+  cpus: 4
+  memory: 16G
+players: { type: console, command: ShowPlayers, count_lines_after: 1, max_setting: PLAYERS }
+# Only the world and settings; the game itself can be downloaded again.
+backup_paths: [Pal/Saved]

@@ -1,0 +1,46 @@
+# Project Zomboid dedicated server (Build 42), using the
+# danixu86/project-zomboid-dedicated-server image.
+# Docs: https://github.com/Danixu/project-zomboid-server-docker
+id: project-zomboid
+name: Project Zomboid
+description: Zombie survival. Workshop mods supported by ID.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/108600/header.jpg
+source:
+  image: danixu86/project-zomboid-dedicated-server:latest
+match_host_ports: true
+ports:
+  - { name: game, container: 16261, protocol: udp }
+  - { name: udp, container: 16262, protocol: udp }
+  # Steam ports are normally 8766/8767; moved next to the game ports below.
+  - { name: steam1, container: 16263, protocol: udp }
+  - { name: steam2, container: 16264, protocol: udp }
+  # RCON stays on the game's default 27015 inside the private network.
+  - { name: rcon, container: 27015, protocol: tcp, public: false }
+data_path: /home/steam/Zomboid
+env:
+  SERVERNAME: servercontrol
+  PORT: "{{port:game}}"
+  UDPPORT: "{{port:udp}}"
+  STEAMPORT1: "{{port:steam1}}"
+  STEAMPORT2: "{{port:steam2}}"
+settings:
+  - { key: ADMINPASSWORD, label: Admin password (in-game user "admin"), type: string, required: true }
+  - { key: PASSWORD, label: Join password, type: string, default: "" }
+  - { key: MEMORY, label: Java memory, type: string, default: 4g, description: "e.g. 4g or 6g. Keep it below the server memory limit of 8G." }
+  - { key: PUBLIC, label: List in the public server browser, type: boolean, default: false }
+  - { key: MOD_IDS, label: Mod IDs, type: list, description: Mod IDs from each Workshop page. }
+  - { key: WORKSHOP_IDS, label: Workshop item IDs, type: list, description: The number in each Workshop link, in the same order as the mod IDs. }
+config_files:
+  - /home/steam/Zomboid/Server/servercontrol.ini
+  - /home/steam/Zomboid/Server/servercontrol_SandboxVars.lua
+control:
+  type: rcon
+  port: rcon
+  password_env: RCONPASSWORD
+  save_command: save
+  stop_command: quit
+stop_timeout: 120
+limits:
+  cpus: 4
+  memory: 8G
+players: { type: console, command: players, count_regex: 'Players connected \((\d+)\)' }

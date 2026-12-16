@@ -1,0 +1,58 @@
+# Conan Exiles dedicated server, using the alinmear/docker-conanexiles image
+# (runs the Windows server under Wine, installs and updates with SteamCMD).
+# Any line in the server's .ini files can be set with an environment variable:
+# CONANEXILES_<File>_<Section>_<Key>, e.g.
+# CONANEXILES_ServerSettings_ServerSettings_PVPEnabled=False.
+# The image looks for a "redis" helper used for multi-server setups; without
+# it you'll see harmless "Failed to connect to redis" warnings.
+# Docs: https://github.com/alinmear/docker-conanexiles
+id: conan-exiles
+name: Conan Exiles
+description: Brutal open-world survival and building. Windows server under Wine.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/440900/header.jpg
+source:
+  image: alinmear/docker-conanexiles:latest
+match_host_ports: true
+# Conan uses the game port and the next one (raw UDP), plus a query port.
+ports:
+  - { name: game, container: 7777, protocol: udp }
+  - { name: raw, container: 7778, protocol: udp }
+  - { name: query, container: 7779, protocol: udp }
+  - { name: rcon, container: 25575, protocol: tcp, public: false }
+data_path: /conanexiles
+env:
+  CONANEXILES_PORT: "-Port={{port:game}}"
+  CONANEXILES_QUERYPORT: "-QueryPort={{port:query}}"
+  CONANEXILES_Engine_OnlineSubSystemSteam_ServerName: "{{server_name}}"
+  CONANEXILES_Game_RconPlugin_RconEnabled: "1"
+  CONANEXILES_Game_RconPlugin_RconPort: "{{port:rcon}}"
+  CONANEXILES_ServerSettings_ServerSettings_AdminPassword: "{{console_password}}"
+  CONANEXILES_MASTERSERVER: "0"
+settings:
+  - { key: CONANEXILES_Engine_OnlineSubSystemSteam_ServerPassword, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - { key: "CONANEXILES_Game_/Script/Engine.GameSession_MaxPlayers", label: Max players, type: number, default: 20 }
+  - key: CONANEXILES_SERVER_TYPE
+    label: Server type (new servers only)
+    type: select
+    options: [pve, pvp]
+    default: pve
+  - key: CONANEXILES_ServerSettings_ServerSettings_PVPEnabled
+    label: PvP
+    type: select
+    options: ["False", "True"]
+    default: "False"
+  - { key: CONANEXILES_MODS, label: Workshop mod IDs, type: string, default: "", description: "Optional, comma separated." }
+config_files:
+  - /conanexiles/ConanSandbox/Saved/Config/WindowsServer/ServerSettings.ini
+  - /conanexiles/ConanSandbox/Saved/Config/WindowsServer/Game.ini
+  - /conanexiles/ConanSandbox/Saved/Config/WindowsServer/Engine.ini
+control:
+  type: rcon
+  port: rcon
+  password_env: CONANEXILES_Game_RconPlugin_RconPassword
+stop_timeout: 120
+limits:
+  cpus: 4
+  memory: 8G
+players: { type: a2s, port: query }
+backup_paths: [ConanSandbox/Saved]

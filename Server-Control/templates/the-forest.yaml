@@ -1,0 +1,72 @@
+# The Forest dedicated server, using the jammsen/the-forest-dedicated-server
+# image (runs the Windows server under Wine, installs it with SteamCMD).
+# Needs a free Steam game server token for app ID 242760.
+# Docs: https://github.com/jammsen/docker-the-forest-dedicated-server
+id: the-forest
+name: The Forest
+description: Co-op survival horror on a cannibal-filled peninsula, up to 8 players. Needs a free Steam server token.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/242760/header.jpg
+source:
+  image: jammsen/the-forest-dedicated-server:latest
+match_host_ports: true
+# Three UDP ports next to each other. "game" is the query port, which is the
+# one players add to their Steam favourites.
+ports:
+  - { name: steam, container: 8766, protocol: udp }
+  - { name: gameplay, container: 8767, protocol: udp }
+  - { name: game, container: 8768, protocol: udp }
+data_path: /theforest
+env:
+  SERVER_SETTINGS_MODE: auto
+  ADMIN_PASSWORD: "{{console_password}}"
+  ALWAYS_UPDATE_ON_START: "true"
+settings:
+  - { key: SERVER_STEAM_ACCOUNT_TOKEN, label: Steam game server token, type: string, required: true, description: "Make one at steamcommunity.com/dev/managegameservers using app ID 242760." }
+  - { key: SERVER_PASSWORD, label: Join password, type: string, default: "", description: Leave empty for no password. }
+  - { key: MAX_PLAYERS, label: Max players (new servers only), type: number, default: 8 }
+  - key: DIFFICULTY
+    label: Difficulty (new servers only)
+    type: select
+    options: [Peaceful, Normal, Hard]
+    default: Normal
+# The image only writes its own config when there isn't one, so this sets the
+# ports on first start. After that, change things in config/config.cfg.
+write_files:
+  - path: config/config.cfg
+    if_missing: true
+    content: |
+      serverIP 0.0.0.0
+      serverSteamPort {{port:steam}}
+      serverGamePort {{port:gameplay}}
+      serverQueryPort {{port:game}}
+      serverName {{server_name}}
+      serverPlayers {{setting:MAX_PLAYERS}}
+      enableVAC off
+      serverPassword
+      serverPasswordAdmin
+      serverSteamAccount
+      serverAutoSaveInterval 15
+      difficulty {{setting:DIFFICULTY}}
+      initType Continue
+      slot 1
+      showLogs off
+      serverContact
+      veganMode off
+      vegetarianMode off
+      resetHolesMode off
+      treeRegrowMode off
+      allowBuildingDestruction on
+      allowEnemiesCreativeMode off
+      allowCheats off
+      realisticPlayerDamage off
+      saveFolderPath
+      targetFpsIdle 5
+      targetFpsActive 60
+config_files:
+  - /theforest/config/config.cfg
+stop_timeout: 60
+limits:
+  cpus: 2
+  memory: 6G
+players: { type: a2s, port: game }
+backup_paths: [saves, config]

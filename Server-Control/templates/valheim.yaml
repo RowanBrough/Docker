@@ -1,0 +1,33 @@
+# Valheim dedicated server, using the community-valheim-tools image.
+# Docs: https://github.com/community-valheim-tools/valheim-server-docker
+# The image updates the game every 15 minutes when nobody is online, and
+# keeps its own world backups in config/backups.
+id: valheim
+name: Valheim
+description: Viking co-op survival. Optional BepInEx for mods.
+picture: https://cdn.cloudflare.steamstatic.com/steam/apps/892970/header.jpg
+source:
+  image: ghcr.io/community-valheim-tools/valheim-server:latest
+match_host_ports: true
+ports:
+  - { name: game, container: 2456, protocol: udp }
+  - { name: query, container: 2457, protocol: udp }
+  - { name: crossplay, container: 2458, protocol: udp }
+volumes:
+  - { name: config, path: /config }
+  - { name: server, path: /opt/valheim }
+env:
+  SERVER_NAME: "{{server_name}}"
+  SERVER_PORT: "{{port:game}}"
+settings:
+  - { key: SERVER_PASS, label: Join password, type: string, required: true, description: At least 5 characters and not part of the server name, or the server won't start. }
+  - { key: WORLD_NAME, label: World name, type: string, default: Dedicated }
+  - { key: SERVER_PUBLIC, label: List in the public server browser, type: boolean, default: false }
+  - { key: CROSSPLAY, label: Crossplay (Xbox and Game Pass players), type: boolean, default: false }
+  - { key: BEPINEX, label: Enable BepInEx mods, type: boolean, default: false, description: Put mod files in config/bepinex/plugins. }
+stop_timeout: 120
+limits:
+  cpus: 4
+  memory: 8G
+players: { type: a2s, port: query }
+backup_paths: [config]
